@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>상식 퀴즈 게임</title>
+<style>
+body{
+    margin:0;
+    font-family:'Malgun Gothic',sans-serif;
+    background:linear-gradient(135deg,#4f46e5,#7c3aed);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.container{
+    width:100%;
+    max-width:800px;
+    background:white;
+    border-radius:20px;
+    padding:30px;
+    box-shadow:0 15px 40px rgba(0,0,0,0.2);
+}
+
+h1{
+    text-align:center;
+    color:#4f46e5;
+}
+
+.category{
+    color:#7c3aed;
+    font-weight:bold;
+    margin-bottom:10px;
+}
+
+.question{
+    font-size:1.3rem;
+    font-weight:bold;
+    margin-bottom:20px;
+}
+
+.answers{
+    display:grid;
+    gap:12px;
+}
+
+button.answer{
+    border:none;
+    background:#f3f4f6;
+    padding:15px;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:1rem;
+    transition:.3s;
+}
+
+button.answer:hover{
+    background:#e5e7eb;
+}
+
+.correct{
+    background:#22c55e !important;
+    color:white;
+}
+
+.wrong{
+    background:#ef4444 !important;
+    color:white;
+}
+
+#hintBox{
+    margin-top:15px;
+    display:none;
+    background:#fff8dc;
+    border-left:5px solid orange;
+    padding:12px;
+    border-radius:8px;
+}
+
+.controls{
+    margin-top:20px;
+}
+
+.mainBtn{
+    background:#4f46e5;
+    color:white;
+    border:none;
+    padding:12px 20px;
+    border-radius:10px;
+    cursor:pointer;
+}
+
+.progress{
+    margin-bottom:15px;
+    color:#666;
+}
+
+.result{
+    text-align:center;
+}
+
+@media(max-width:600px){
+    .question{
+        font-size:1.1rem;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>🎓 상식 퀴즈 게임</h1>
+
+<div id="quizArea">
+    <div class="progress" id="progress"></div>
+    <div class="category" id="category"></div>
+    <div class="question" id="question"></div>
+
+    <div class="answers" id="answers"></div>
+
+    <div class="controls">
+        <button class="mainBtn" onclick="showHint()">💡 힌트 보기</button>
+    </div>
+
+    <div id="hintBox"></div>
+</div>
+
+</div>
+
+<script>
+
+const quizData = [
+
+{
+category:"역사",
+question:"대한민국의 건국 연도는?",
+options:["1919","1945","1948","1950"],
+answer:2,
+hint:"정부 수립 기준입니다."
+},
+{
+category:"과학",
+question:"물의 화학식은?",
+options:["CO2","H2O","O2","NaCl"],
+answer:1,
+hint:"수소 2개와 산소 1개"
+},
+{
+category:"지리",
+question:"대한민국의 수도는?",
+options:["부산","인천","서울","대전"],
+answer:2,
+hint:"한강이 흐릅니다."
+},
+{
+category:"스포츠",
+question:"축구 한 팀의 경기 인원은?",
+options:["9명","10명","11명","12명"],
+answer:2,
+hint:"골키퍼 포함"
+},
+{
+category:"음악",
+question:"베토벤은 어느 나라 출신인가?",
+options:["독일","프랑스","영국","이탈리아"],
+answer:0,
+hint:"본(Bonn) 출생"
+},
+{
+category:"영화",
+question:"영화 '타이타닉'의 감독은?",
+options:["스필버그","제임스 카메론","놀란","리들리 스콧"],
+answer:1,
+hint:"아바타 감독"
+},
+{
+category:"IT",
+question:"CPU의 역할은?",
+options:["입력장치","연산처리","출력장치","저장장치"],
+answer:1,
+hint:"컴퓨터의 두뇌"
+},
+{
+category:"동물",
+question:"육지에서 가장 큰 동물은?",
+options:["코끼리","하마","기린","코뿔소"],
+answer:0,
+hint:"아프리카에 많이 서식"
+},
+{
+category:"음식",
+question:"김치의 주재료는?",
+options:["배추","감자","양파","고구마"],
+answer:0,
+hint:"한국 대표 발효식품"
+},
+{
+category:"우주",
+question:"태양계에서 가장 큰 행성은?",
+options:["토성","목성","화성","금성"],
+answer:1,
+hint:"Great Red Spot"
+},
+
+{
+category:"역사",
+question:"조선의 건국자는?",
+options:["이순신","이성계","세종","광개토대왕"],
+answer:1,
+hint:"태조"
+},
+{
+category:"과학",
+question:"지구가 태양을 한 바퀴 도는 기간은?",
+options:["30일","180일","365일","100일"],
+answer:2,
+hint:"1년"
+},
+{
+category:"지리",
+question:"에베레스트산이 위치한 대륙은?",
+options:["유럽","아시아","남미","아프리카"],
+answer:1,
+hint:"네팔"
+},
+{
+category:"스포츠",
+question:"올림픽은 몇 년마다 열리는가?",
+options:["2년","3년","4년","5년"],
+answer:2,
+hint:"월드컵과 비슷한 주기"
+},
+{
+category:"음악",
+question:"피아노 건반 색은 보통 몇 가지인가?",
+options:["2","3","4","5"],
+answer:0,
+hint:"흑백"
+},
+{
+category:"영화",
+question:"아바타의 배경 행성은?",
+options:["판도라","화성","타이탄","케플러"],
+answer:0,
+hint:"푸른 피부"
+},
+{
+category:"IT",
+question:"WWW의 약자는?",
+options:["World Wide Web","World Web Work","Web World Wire","Wide World Work"],
+answer:0,
+hint:"인터넷 서비스"
+},
+{
+category:"동물",
+question:"박쥐는 어떤 동물인가?",
+options:["조류","포유류","파충류","어류"],
+answer:1,
+hint:"새가 아닙니다."
+},
+{
+category:"음식",
+question:"초밥의 기원 국가는?",
+options:["중국","일본","태국","한국"],
+answer:1,
+hint:"스시"
+},
+{
+category:"우주",
+question:"달에 최초 착륙한 사람은?",
+options:["유리 가가린","암스트롱","올드린","머스크"],
+answer:1,
+hint:"한 작은 발걸음"
+},
+
+{
+category:"역사",
+question:"훈민정음을 창제한 왕은?",
+options:["세종대왕","태종","성종","영조"],
+answer:0,
+hint:"한글 창제"
+},
+{
+category:"과학",
+question:"빛의 속도는 약 얼마인가?",
+options:["30만 km/s","3만 km/s","300km/s","3억 km/s"],
+answer:0,
+hint:"초속 수십만 km"
+},
+{
+category:"지리",
+question:"세계에서 가장 긴 강으로 알려진 강은?",
+options:["아마존강","나일강","한강","미시시피강"],
+answer:1,
+hint:"아프리카"
+},
+{
+category:"스포츠",
+question:"농구 림의 높이는?",
+options:["2.05m","2.44m","3.05m","3.50m"],
+answer:2,
+hint:"공식 규격"
+},
+{
+category:"음악",
+question:"바이올린 줄은 몇 개인가?",
+options:["3","4","5","6"],
+answer:1,
+hint:"G,D,A,E"
+},
+{
+category:"영화",
+question:"겨울왕국의 주인공 중 얼음 마법을 사용하는 인물은?",
+options:["안나","엘사","올라프","크리스토프"],
+answer:1,
+hint:"Let It Go"
+},
+{
+category:"IT",
+question:"HTML은 무엇을 만드는 언어인가?",
+options:["운영체제","웹페이지","게임엔진","DB"],
+answer:1,
+hint:"웹사이트 구조"
+},
+{
+category:"동물",
+question:"펭귄은 날 수 있는가?",
+options:["예","아니오"],
+answer:1,
+hint:"수영은 매우 잘함"
+},
+{
+category:"음식",
+question:"파스타의 본고장은?",
+options:["프랑스","이탈리아","독일","스페인"],
+answer:1,
+hint:"피자의 나라"
+},
+{
+category:"우주",
+question:"지구의 유일한 자연위성은?",
+options:["화성","태양","달","금성"],
+answer:2,
+hint:"밤하늘"
+}
+
+];
+
+let current=0;
+let score=0;
+
+const progress=document.getElementById('progress');
+const category=document.getElementById('category');
+const question=document.getElementById('question');
+const answers=document.getElementById('answers');
+const hintBox=document.getElementById('hintBox');
+
+function loadQuestion(){
+
+let q=quizData[current];
+
+progress.textContent=`문제 ${current+1} / ${quizData.length}`;
+category.textContent=`📚 분야 : ${q.category}`;
+question.textContent=q.question;
+
+hintBox.style.display="none";
+
+answers.innerHTML="";
+
+q.options.forEach((opt,index)=>{
+let btn=document.createElement("button");
+btn.className="answer";
+btn.textContent=opt;
+btn.onclick=()=>checkAnswer(index);
+answers.appendChild(btn);
+});
+
+}
+
+function showHint(){
+hintBox.style.display="block";
+hintBox.innerHTML="💡 "+quizData[current].hint;
+}
+
+function checkAnswer(selected){
+
+const buttons=document.querySelectorAll('.answer');
+buttons.forEach(btn=>btn.disabled=true);
+
+const correct=quizData[current].answer;
+
+if(selected===correct){
+score++;
+buttons[selected].classList.add('correct');
+}else{
+buttons[selected].classList.add('wrong');
+buttons[correct].classList.add('correct');
+}
+
+setTimeout(()=>{
+current++;
+
+if(current<quizData.length){
+loadQuestion();
+}else{
+finishQuiz();
+}
+},1200);
+}
+
+function finishQuiz(){
+
+let percent=Math.round((score/quizData.length)*100);
+
+document.getElementById('quizArea').innerHTML=
+`
+<div class="result">
+<h2>🎉 퀴즈 완료!</h2>
+<h3>${score} / ${quizData.length}</h3>
+<p>정답률 ${percent}%</p>
+<button class="mainBtn" onclick="location.reload()">
+다시 하기
+</button>
+</div>
+`;
+
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
